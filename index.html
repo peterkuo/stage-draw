@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="舞台抽獎（Stage Draw）— 投影大螢幕零廣告離線抽獎器，貼上名單即抽，支援防重複、補抽與自動留存紀錄。Zero-ad offline stage raffle / lucky draw.">
+  <title>舞台抽獎</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/stage-draw/">
+  <link rel="sitemap" type="application/xml" href="https://peterkuo.github.io/stage-draw/sitemap.xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">舞台抽獎</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span class="beta-tag"> · Beta</span><span class="author-by"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openListTop" class="ghost-btn desktop-only" type="button">名單 (<span id="topPoolCount">0</span>)</button>
+        <button id="toggleSideBtn" class="ghost-btn desktop-only" type="button" aria-pressed="true">隱藏紀錄</button>
+        <button id="fullscreenBtn" class="ghost-btn" type="button" hidden>全螢幕</button>
+        <button id="help" class="icon-btn" type="button" aria-label="說明與設定" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <main class="stage" aria-live="polite">
+        <div class="stage-meta">
+          <div class="prize-heading" id="prizeHeading">自由抽獎</div>
+          <div class="box-status">
+            <span class="box-label" id="boxStatusText">籤箱剩 0 / 0</span>
+            <div class="box-meter" aria-hidden="true">
+              <div class="box-meter-fill" id="boxMeterFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="draw-card" id="drawCard" aria-label="揭曉結果">
+          <div class="card-empty" id="cardEmpty">
+            <p class="empty-title">摸彩箱目前是空的</p>
+            <p class="empty-desc">貼上參與名單即可開始抽獎，全程純離線運作。</p>
+            <div class="empty-actions">
+              <button id="emptyOpenList" class="accent-outline-btn" type="button">貼上名單</button>
+              <button id="loadSampleBtn" class="text-btn" type="button">載入範例名單（12 人）</button>
+            </div>
+          </div>
+
+          <div class="card-ready" id="cardReady" hidden>
+            <p class="ready-label">摸彩箱已就緒</p>
+            <p class="ready-count" id="readyCountText">箱內共有 0 張籤</p>
+            <p class="ready-hint" id="readyHintText">點擊下方按鈕或按空白鍵開始</p>
+          </div>
+
+          <div class="card-rolling" id="cardRolling" hidden>
+            <span class="rolling-tag" id="rollingTag">抽籤中…</span>
+            <output class="rolling-name" id="rollingName" aria-live="off">—</output>
+          </div>
+
+          <div class="card-result" id="cardResult" hidden>
+            <div class="result-meta" id="resultMeta"></div>
+            <div class="result-winners" id="resultWinners"></div>
+          </div>
+        </section>
+
+        <div class="sub-action-slot">
+          <button id="redrawSingleBtn" class="redraw-btn" type="button" hidden>缺席・補抽這 1 位</button>
+          <span id="stageNotice" class="stage-notice" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="stage-controls">
+          <button id="drawBtn" class="draw-btn" type="button">
+            <span id="drawBtnLabel">抽出下一位</span>
+            <small id="drawBtnSub" class="draw-btn-sub">空白鍵</small>
+          </button>
+
+          <nav class="mobile-bar" aria-label="名單與紀錄">
+            <button id="openListMobile" class="secondary-btn" type="button">名單 (<span id="mobilePoolCount">0</span>)</button>
+            <button id="openHistoryMobile" class="secondary-btn" type="button">紀錄 (<span id="mobileHistoryCount">0</span>)</button>
+          </nav>
+        </div>
+      </main>
+
+      <aside class="side-history" id="sideHistory" aria-label="已抽出紀錄">
+        <div class="side-head">
+          <h2>已抽出 (<span id="sideHistoryCount">0</span>)</h2>
+          <div class="side-head-actions">
+            <button id="copySideBtn" class="mini-btn" type="button">複製</button>
+          </div>
+        </div>
+        <ol class="history-list" id="sideHistoryList"></ol>
+        <p class="history-empty" id="sideHistoryEmpty">尚未抽出任何中獎者</p>
+        <div class="side-foot">
+          <button id="clearSideBtn" class="danger-text-btn" type="button">清空紀錄</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 名單與本輪設定 -->
+  <dialog id="listDialog" class="sheet-dialog" aria-labelledby="listDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="listDialogTitle">名單與本輪設定</h2>
+      <button class="icon-btn" type="submit" aria-label="關閉">×</button>
+    </form>
+
+    <div class="dialog-body">
+      <div class="field-group">
+        <label for="prizeInput">本輪獎項名稱（選填）</label>
+        <input id="prizeInput" type="text" maxlength="60" placeholder="例：三獎 · 藍牙耳機">
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">單次抽出人數</span>
+        <div class="segmented" id="batchSelector" role="group" aria-label="單次抽出人數">
+          <button type="button" class="seg-btn" data-batch="1" aria-pressed="true">1 位</button>
+          <button type="button" class="seg-btn" data-batch="2" aria-pressed="false">2 位</button>
+          <button type="button" class="seg-btn" data-batch="3" aria-pressed="false">3 位</button>
+          <button type="button" class="seg-btn" data-batch="5" aria-pressed="false">5 位</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="label-row">
+          <label for="namesInput">參與名單（一行一位）</label>
+          <span class="muted-count" id="inputLineCount">共 0 位</span>
+        </div>
+        <textarea id="namesInput" rows="8" spellcheck="false" placeholder="每行輸入一位姓名或編號&#10;可直接從 Excel、LINE 或記事本貼上"></textarea>
+        <div class="dup-bar" id="dupBar" hidden>
+          <span id="dupText"></span>
+          <button id="dedupeBtn" class="mini-btn" type="button">一鍵去重</button>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="applyListBtn" class="primary-action-btn" type="button">套用到摸彩箱</button>
+        <button id="resetPoolBtn" class="secondary-action-btn" type="button">全部重放進籤箱</button>
+      </div>
+      <p class="dialog-hint" id="listDialogHint">更新名單時會保留已抽出的紀錄；若要重新開局請按「全部重放進籤箱」。</p>
+    </div>
+  </dialog>
+
+  <!-- 手機／平板中獎紀錄彈窗 -->
+  <dialog id="historyDialog" class="sheet-dialog" aria-labelledby="historyDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="historyDialogTitle">中獎紀錄 (<span id="modalHistoryCount">0</span>)</h2>
+      <div class="dialog-head-right">
+        <button id="copyModalBtn" class="mini-btn" type="button">複製結果</button>
+        <button class="icon-btn" type="submit" aria-label="關閉">×</button>
+      </div>
+    </form>
+
+    <div class="dialog-body">
+      <ol class="history-list" id="modalHistoryList"></ol>
+      <p class="history-empty" id="modalHistoryEmpty">尚未抽出任何中獎者</p>
+      <div class="copy-fallback" id="copyFallback" hidden>
+        <label for="copyFallbackText">無法自動複製，請手動全選複製：</label>
+        <textarea id="copyFallbackText" rows="4" readonly></textarea>
+      </div>
+      <div class="history-modal-foot">
+        <button id="clearModalBtn" class="danger-text-btn" type="button">清空紀錄</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 說明與偏好設定 (?) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">說明</h2>
+      <button id="close" class="icon-btn" type="submit" aria-label="關閉">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3>快速上手</h3>
+      <p>點選「<strong>名單</strong>」貼上每行一位的參與名單，按下「<strong>套用到摸彩箱</strong>」即可開始。抽出的人會自動移出籤箱，不會重複中獎。</p>
+      <p>若中獎者不在現場，可在揭曉後點選「<strong>缺席・補抽</strong>」，系統會劃線保留原紀錄並立即補抽 1 位替補。</p>
+      <p>所有名單與中獎紀錄會自動保存在本機瀏覽器，<strong>重新整理也不會遺失</strong>；電腦投影時可按 <strong>空白鍵</strong> 抽獎並切換 <strong>全螢幕</strong>。</p>
+    </section>
+
+    <section class="help-section prefs-section">
+      <h3>偏好設定</h3>
+      <div class="pref-row">
+        <label for="prefMode">揭曉節奏</label>
+        <select id="prefMode">
+          <option value="auto">自動減速停格（約 1.8 秒）</option>
+          <option value="manual">手動按第二次才停</option>
+          <option value="instant">直接俐落翻牌</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="prefTheme">舞台風格</label>
+        <select id="prefTheme">
+          <option value="light">無印暖白紙感（預設）</option>
+          <option value="dark">深色舞台模式（昏暗場地）</option>
+        </select>
+      </div>
+      <div class="pref-row">
+        <label for="prefSound">提示音效</label>
+        <div class="pref-inline">
+          <select id="prefSound">
+            <option value="off">靜音（預設）</option>
+            <option value="on">開啟翻牌與揭曉聲</option>
+          </select>
+          <button id="testSoundBtn" class="mini-btn" type="button">試聽</button>
+        </div>
+      </div>
+      <div class="pref-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="stage-draw.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreAppsLink" target="_blank" rel="noopener noreferrer" aria-label="查看 TaiOne 的其他應用程式（另開新分頁）">查看 TaiOne 的其他應用程式 ↗</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>

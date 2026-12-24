@@ -1,0 +1,18 @@
+# stage-draw（舞台抽獎）
+
+純靜態、零廣告、純離線的投影大螢幕抽獎器，沿用同層 `../webapp-kit` 共用規範。
+
+## 產品原則與範圍
+- **實體隱喻**：壓克力摸彩箱 + 揭曉紙卡，無印極簡風、低心智負擔。
+- **目標裝置**：一般全裝置工具（手機／平板直向優先設計，電腦與平板橫向投影同步優化為舞台介面）。
+- **階段 A（目前）**：先以繁體中文為主語言打磨介面與互動；多語系全量翻譯與 `tools/directory-names.json` 18 語系留待定案發布前補齊。
+- **刻意省略**：登入／雲端同步、機率權重黑箱、3D 轉盤／BGM、Excel `.xlsx` 解析依賴、URL 帶入個資名單與 Siri 語音捷徑。
+- **防休眠規則**：嚴禁使用無聲音訊防休眠；Web Audio 僅於使用者開啟提示音效或試聽時播放短促回饋音。
+
+## 常用指令
+```powershell
+node tools/icons.mjs
+node tools/offline.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
