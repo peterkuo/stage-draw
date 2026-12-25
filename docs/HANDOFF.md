@@ -25,8 +25,8 @@
 - 已補齊 `tools/directory-names.json` 18 語系名稱、`v001 · Beta` 低調標記、`canonical`、`sitemap.xml`、`robots.txt`、`README.md` 公開連結與隱私/授權說明。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 測試清單：已登記 `catalog.local`（`"stage-draw": "舞台抽獎"`），發布收尾後執行 `--refresh`。
-- GitHub 公開目錄：待 `stage-draw` Pages 部署完成後同步收錄。
+- Local 測試清單：已登記 `catalog.local`（`"stage-draw": "舞台抽獎"`），發布收尾後已刷新 `webApps.html`。
+- GitHub 公開目錄：已收錄於 `webApps v104`（收錄提交 `2abc0d7`、發布提交 `dc68d82425d04aa0db47b3441d5d16a16ba2fb1d`），含 `app38`/`summary38` 18 語系文案、`data-beta` 低調 `Beta` 標記、`fun` 分類、搜尋詞、雙語 `about/` 介紹頁、SVG 卡片、99 個 URL 的 `sitemap.xml` 與 `offline.html`（`webApps/tools/verify.mjs` 36/36 pass）。主站 `sitemap-sync` 狀態為 `pending`（因本機 DNS 解析異常無法連線 `peterkuo.github.io` 驗證；網路恢復後在 `webApps` 乾淨 `main` 重跑 `node tools/publish.mjs` 即可續跑，不升版）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -37,11 +37,15 @@ node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 目標儲存庫：`https://github.com/peterkuo/stage-draw`（公開、`main` 根目錄 Pages）
+- 儲存庫：`https://github.com/peterkuo/stage-draw`（公開）
+- 發布分支與 Pages 來源：`main` 根目錄（強制 HTTPS）
+- 首次發布提交：`b291c3edf6b1b5724a51df3697bfbd4cf0d5164a`（`v001 · Beta`）
+- GitHub Pages 部署：`deployment 8832863367`、`pages/builds/latest` 為 `built` / `state: success`（`2026-12-25T00:10:51Z`）
 - 正式網址：`https://peterkuo.github.io/stage-draw/`
 
 ## 已測項目與結果、實機待測項目
 - 已測（自動化）：`node --check` 7 支 JS、`node --test tools/verify.mjs`（18 pass / 0 fail / 0 skip）、靜態稽核（78 個 `id` 無重複、無寫死根路徑、無外部 CSS 參照）、Edge 無頭瀏覽器煙霧測試（`1280x800` 與 `390x844` 無水平溢位、0 `console.error`/失敗請求、`v001 · Beta by TaiOne` 顯示正常、`moreAppsLink` 指向 `webApps`、載入範例→抽獎後剩 `11 / 12` 與 `localStorage` 保存、`file://` 離線單檔全過）。
+- 未完成之線上 HTTP 實抓：本機 DNS 目前將 `peterkuo.github.io` 解析至 `202.39.62.156`（`AAAA 2001:b000:1a0:3505:202:39:62:15d`）而非 GitHub Pages IP，導致本機連線逾時，無法從本機執行 HTTP 逐檔比對與主站 `sitemap-sync` 確認；請於正常網路／手機行動網路開啟確認並實測。
 - 待實機確認：iPhone / iPad Safari、Android Chrome 實機觸控手感、鍵盤展開捲動、實際投影機對比度與字級。
 
 ## 已知限制與下一步
