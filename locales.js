@@ -2,6 +2,7 @@
 
 const messages = {
   "en": {
+    "feedback": "Report issue / suggestion / wish",
     "name": "English",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -37,6 +38,7 @@ const messages = {
     "updateFailed": "Update failed. Try again when online."
   },
   "zh-TW": {
+    "feedback": "回報問題／建議／敲碗",
     "name": "繁體中文",
     "pastTitle": "歷史版本",
     "pastCurrent": "目前版本",
@@ -72,6 +74,7 @@ const messages = {
     "updateFailed": "更新失敗，請確認連線後再試。"
   },
   "zh-CN": {
+    "feedback": "反馈问题／建议／许愿",
     "name": "简体中文",
     "pastTitle": "历史版本",
     "pastCurrent": "当前版本",
@@ -107,6 +110,7 @@ const messages = {
     "updateFailed": "更新失败，请检查网络后重试。"
   },
   "ja": {
+    "feedback": "不具合報告・ご提案・リクエスト",
     "name": "日本語",
     "pastTitle": "バージョン履歴",
     "pastCurrent": "現在のバージョン",
@@ -142,6 +146,7 @@ const messages = {
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
   },
   "ko": {
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
     "name": "한국어",
     "pastTitle": "버전 기록",
     "pastCurrent": "현재 버전",
@@ -177,6 +182,7 @@ const messages = {
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "es": {
+    "feedback": "Reportar problema / sugerencia / idea",
     "name": "Español",
     "pastTitle": "Historial de versiones",
     "pastCurrent": "Versión actual",
@@ -212,6 +218,7 @@ const messages = {
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
   },
   "pt": {
+    "feedback": "Relatar problema / sugestão / ideia",
     "name": "Português",
     "pastTitle": "Histórico de versões",
     "pastCurrent": "Versão atual",
@@ -247,6 +254,7 @@ const messages = {
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
   },
   "fr": {
+    "feedback": "Signaler un bug / suggestion / idée",
     "name": "Français",
     "pastTitle": "Historique des versions",
     "pastCurrent": "Version actuelle",
@@ -282,6 +290,7 @@ const messages = {
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
   },
   "de": {
+    "feedback": "Problem melden / Vorschlag / Wunsch",
     "name": "Deutsch",
     "pastTitle": "Versionsverlauf",
     "pastCurrent": "Aktuelle Version",
@@ -317,6 +326,7 @@ const messages = {
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   },
   "it": {
+    "feedback": "Segnala problema / suggerimento / idea",
     "name": "Italiano",
     "pastTitle": "Cronologia versioni",
     "pastCurrent": "Versione attuale",
@@ -352,6 +362,7 @@ const messages = {
     "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
   },
   "ru": {
+    "feedback": "Сообщить о проблеме / идея / пожелание",
     "name": "Русский",
     "pastTitle": "История версий",
     "pastCurrent": "Текущая версия",
@@ -387,6 +398,7 @@ const messages = {
     "updateFailed": "Не удалось обновиться. Проверьте подключение и повторите."
   },
   "tr": {
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
     "name": "Türkçe",
     "pastTitle": "Sürüm geçmişi",
     "pastCurrent": "Geçerli sürüm",
@@ -422,6 +434,7 @@ const messages = {
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
   },
   "ar": {
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
     "name": "العربية",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
@@ -457,6 +470,7 @@ const messages = {
     "updateFailed": "فشل التحديث. تحقق من الاتصال وحاول مجددًا."
   },
   "hi": {
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
     "name": "हिन्दी",
     "pastTitle": "संस्करण इतिहास",
     "pastCurrent": "वर्तमान संस्करण",
@@ -492,6 +506,7 @@ const messages = {
     "updateFailed": "अपडेट विफल रहा। कनेक्शन जाँचकर फिर कोशिश करें।"
   },
   "bn": {
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
     "name": "বাংলা",
     "pastTitle": "সংস্করণের ইতিহাস",
     "pastCurrent": "বর্তমান সংস্করণ",
@@ -527,6 +542,7 @@ const messages = {
     "updateFailed": "আপডেট ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
   },
   "id": {
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
     "name": "Bahasa Indonesia",
     "pastTitle": "Riwayat versi",
     "pastCurrent": "Versi saat ini",
@@ -562,6 +578,7 @@ const messages = {
     "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
   },
   "vi": {
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
     "name": "Tiếng Việt",
     "pastTitle": "Lịch sử phiên bản",
     "pastCurrent": "Phiên bản hiện tại",
@@ -597,6 +614,7 @@ const messages = {
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
   },
   "th": {
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
     "name": "ไทย",
     "pastTitle": "ประวัติเวอร์ชัน",
     "pastCurrent": "เวอร์ชันปัจจุบัน",
