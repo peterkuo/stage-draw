@@ -2,16 +2,18 @@
 
 [Open Stage Draw (Beta)](https://peterkuo.github.io/stage-draw/) · [App directory](https://peterkuo.github.io/webApps/)
 
-A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Currently released as **`v001 · Beta`**.
+A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Currently released as **`v002 · Beta`**.
 
 ## Features
 - **Zero-ad offline stage**: Paste a line-separated participant list and start drawing immediately—no login, no ads, no network dependency.
 - **No-repeat acrylic box metaphor**: Drawn names are automatically removed from the remaining pool, with a live remaining count and progress bar.
 - **Absentee redraw**: Mark an absent winner as void (strikethrough preserved in history for transparency) and draw a replacement immediately.
 - **Batch draw & optional prize label**: Draw 1, 2, 3, or 5 winners per round with an optional current prize title.
-- **Auto-save & one-click copy**: Pool, settings, and draw history persist in `localStorage` across reloads, with one-click plain-text copy.
-- **Projector & mobile friendly**: Clean Muji-inspired warm paper theme plus an optional Dark Stage mode, optional Web Audio chime (muted by default), keyboard `Space`/`Enter` draw, collapsible desktop history sidebar, and fullscreen toggle.
-- **Portable single-file HTML**: Press `Ctrl+S` (`⌘S` on macOS) or use the `?` dialog to download a standalone offline `stage-draw.html`.
+- **Auto-save & one-click copy**: Pool, settings, and draw history persist in `localStorage` (schema-versioned with safe fallback on corrupt data), with one-click plain-text copy and non-shifting 1.8s toast feedback.
+- **One-tap clean sharing (R053)**: Share button in the top bar uses the native Share Sheet when available or copies the clean public URL (`https://peterkuo.github.io/stage-draw/`) without ever exposing participant names.
+- **Projector & mobile friendly**: Clean Muji-inspired warm paper theme plus WCAG AA Dark Stage mode, optional Web Audio chime (muted by default), collapsible desktop history sidebar, fullscreen toggle, and full `>= 44×44px` touch targets.
+- **Keyboard shortcuts**: `Space`/`Enter` draw, `?` open Help, `Esc` close dialog, `Ctrl+S` (`⌘S` on macOS) download standalone offline `stage-draw.html`.
+- **Portable single-file HTML & version history**: Download a standalone offline snapshot anytime, or browse archived releases (`v001`, …) on demand from `?`.
 
 ## Platforms & Offline Scope
 - Designed for modern mobile, tablet, and desktop browsers (portrait mobile-first layout and widescreen projector stage layout).
@@ -22,21 +24,23 @@ A zero-ad, fully offline stage raffle / lucky draw web app designed for projecto
 - **Android (Chrome)**: Open the ⋮ menu → Install / Add to Home screen.
 
 ## Languages & Beta Limitations
-- In this Beta release (`v001 · Beta`), the main stage interface is in Traditional Chinese; the Help (`?`) update/install controls and version history support 18 languages. Full 18-language stage UI translation and multi-device real-hardware polishing are planned before removing the Beta label.
+- In this Beta release (`v002 · Beta`), the main stage interface is in Traditional Chinese; the Help (`?`) update/install controls, R053 share labels/toasts, and version history support 18 languages. Full 18-language stage UI translation and multi-device real-hardware polishing are planned before removing the Beta label.
 - Intentionally omitted: cloud sync, login, weighted odds, 3D wheels/BGM, `.xlsx` parsing dependencies, URL-embedded participant lists, and Siri shortcuts.
 
 ## Privacy
-All participant lists and draw records stay strictly in your browser's `localStorage`. No names or draw results are ever uploaded.
+All participant lists and draw records stay strictly in your browser's `localStorage`. No names or draw results are ever uploaded or included in shared URLs.
 
 On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/stage-draw/` with a fixed title and random cache buster, excluding URL parameters, fragments, user input, and draw actions. Local previews, offline launches, and downloaded HTML files skip counting.
 
-## Local Development
+## Local Development & CI
 ```powershell
 node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
+node tools/smoke.mjs
 node tools/preview.mjs
 ```
+GitHub Actions (`.github/workflows/verify.yml`) runs JS syntax checks, `tools/verify.mjs`, and Playwright headless smoke checks (`tools/smoke.mjs`) on every push and pull request.
 
 ## Author & License
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.

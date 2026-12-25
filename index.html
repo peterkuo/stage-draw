@@ -6,8 +6,14 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
   <meta name="description" content="舞台抽獎（Stage Draw）— 投影大螢幕零廣告離線抽獎器，貼上名單即抽，支援防重複、補抽與自動留存紀錄。Zero-ad offline stage raffle / lucky draw.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="舞台抽獎 Stage Draw">
+  <meta property="og:description" content="投影大螢幕零廣告離線抽獎器，貼上名單即抽，支援防重複、補抽與自動留存紀錄。Zero-ad offline stage raffle / lucky draw.">
   <title>舞台抽獎</title>
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/stage-draw/">
+  <meta property="og:image" content="https://peterkuo.github.io/stage-draw/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://peterkuo.github.io/stage-draw/">
   <link rel="sitemap" type="application/xml" href="https://peterkuo.github.io/stage-draw/sitemap.xml">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -33,6 +39,14 @@
         <button id="openListTop" class="ghost-btn desktop-only" type="button">名單 (<span id="topPoolCount">0</span>)</button>
         <button id="toggleSideBtn" class="ghost-btn desktop-only" type="button" aria-pressed="true">隱藏紀錄</button>
         <button id="fullscreenBtn" class="ghost-btn" type="button" hidden>全螢幕</button>
+        <button id="shareBtn" class="ghost-btn share-btn" type="button" aria-label="分享" data-label="share">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+          </svg>
+          <span class="share-label" data-text="share">分享</span>
+        </button>
         <button id="help" class="icon-btn" type="button" aria-label="說明與設定" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -188,6 +202,7 @@
       <p>點選「<strong>名單</strong>」貼上每行一位的參與名單，按下「<strong>套用到摸彩箱</strong>」即可開始。抽出的人會自動移出籤箱，不會重複中獎。</p>
       <p>若中獎者不在現場，可在揭曉後點選「<strong>缺席・補抽</strong>」，系統會劃線保留原紀錄並立即補抽 1 位替補。</p>
       <p>所有名單與中獎紀錄會自動保存在本機瀏覽器，<strong>重新整理也不會遺失</strong>；電腦投影時可按 <strong>空白鍵</strong> 抽獎並切換 <strong>全螢幕</strong>。</p>
+      <p class="shortcut-note">快捷鍵：<strong>空白鍵 / Enter</strong> 抽獎 · <strong>?</strong> 開啟說明 · <strong>Esc</strong> 關閉視窗 · <strong>Ctrl+S / ⌘S</strong> 下載離線單檔。長時間投影請於系統設定延長自動鎖屏（本工具不使用無聲音訊防休眠）。</p>
     </section>
 
     <section class="help-section prefs-section">
@@ -253,5 +268,24 @@
       </div>
     </footer>
   </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="shareFallbackBar" class="floating-bar share-fallback-bar" role="region" aria-label="分享連結" hidden>
+    <label for="shareFallbackInput" id="shareFallbackLabel" data-text="shareManual">請手動複製分享連結：</label>
+    <div class="share-fallback-row">
+      <input id="shareFallbackInput" type="text" readonly dir="ltr">
+      <button id="shareFallbackClose" class="ghost-btn" type="button" data-text="close">關閉</button>
+    </div>
+  </div>
+
+  <div id="errorBanner" class="floating-bar error-banner" role="alert" hidden>
+    <p id="errorBannerText">發生未預期錯誤，畫面可能未能正確更新。可重新載入或重設設定後再試。</p>
+    <div class="error-banner-actions">
+      <button id="errorReloadBtn" class="ghost-btn" type="button">重新載入</button>
+      <button id="errorResetBtn" class="danger-text-btn" type="button">重設設定</button>
+      <button id="errorDismissBtn" class="icon-btn" type="button" aria-label="關閉錯誤提示">×</button>
+    </div>
+  </div>
 </body>
 </html>

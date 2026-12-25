@@ -5,48 +5,60 @@
 - 實體隱喻：壓克力摸彩箱 + 揭曉紙卡，強調零廣告、純離線、低心智負擔與不抖動版面。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 使用者於 2026-12-25 授權依提案推薦值完成第一版，並授權於同日進行最終核對、補齊缺漏（`v001 · Beta`、`tools/directory-names.json`、`sitemap.xml`、`robots.txt`、`README.md`）、本機 Git 提交、推送 GitHub 與啟用 Pages、同步公開目錄與 Local 清單。
-- 採用預設：自動減速停格（`?` 可切手動停或直接翻牌）、無印暖白紙感（`?` 可切深色舞台）、音效預設靜音（`?` 可開啟並試聽）、缺席補抽保留劃線紀錄且不放回籤箱。
-- 目前採 `v001 · Beta` 上線試用：主舞台介面先以繁體中文為主，`?` 說明之更新/安裝與歷史版本字串及 `tools/directory-names.json` 已備齊 18 語系；完整 18 語系主介面與全平台實機細磨列為轉正前補齊項。
-- 不做 Siri 捷徑與 URL 帶入名單，避免參與者個資進入網址或瀏覽器歷史。
+- `2026-12-25`：第一版以 `v001 · Beta` 上線試用（主舞台繁中、`?` 說明/更新/歷史版本與 `tools/directory-names.json` 備齊 18 語系）。
+- `2026-12-25`（R2 全權委任）：升級最新 `webapp-kit` 規範（`d6540e5`）、打磨 UI／無障礙／防禦性前端、實作 R053 分享按鈕、補齊 GitHub Actions CI、封存 `v001`、編版 `v002 · Beta` 並自動 `git commit`／`git push`（保留既有 `Beta` 標記不擅自轉正，且不修改 `webApps` 公開清單，由協調者統一批次同步）。
+- 預設行為：自動減速停格（`?` 可切手動停或直接翻牌）、無印暖白紙感（`?` 可切深色舞台）、音效預設靜音（`?` 可開啟並試聽）、缺席補抽保留劃線紀錄且不放回籤箱。
+- 刻意省略：登入／雲端同步、權重黑箱、3D 轉盤／BGM、`.xlsx` 解析依賴、URL 帶入名單與 Siri 語音捷徑。
 
 ## 檔案分工、資料保存、版本與快取機制
-- 主程式：`index.html`、`style.css`、`app.js`、`site.js`、`locales.js`、`version.js`（目前 `v001`）、`download.js`、`versions.js`、`sw.js`、`manifest.webmanifest`。
-- 資料保存：`localStorage` 使用專屬鍵 `stage-draw.state.v1`、`stage-draw.prefs.v1`、`stage-draw.language`。
+- 主程式：`index.html`、`style.css`、`app.js`、`site.js`、`locales.js`（18 語系含 R053 分享鍵）、`version.js`（目前 `v002`）、`download.js`、`versions.js`、`sw.js`、`manifest.webmanifest`。
+- 歷史封存：`history/index.json`、`history/v001.html`（已由 `a587e3d3801f99e5d8277aee68ab0d1e81b35002` 封存，含 CSP 與獨立儲存前綴）。
+- 資料保存：`localStorage` 使用專屬鍵 `stage-draw.state.v1`、`stage-draw.prefs.v1`、`stage-draw.language`，全面包 `try/catch` 並帶 `schemaVersion: 1`，支援遷移 `v001` 舊資料與損毀 JSON 安全降級。
 - `site.js` 的 `canApplyUpdate()` 透過 `isDrawBusy()` 保護抽獎進行中與有紀錄時不自動重載。
+- CI 與測試：`tools/verify.mjs`（靜態與離線／封存驗證）、`tools/smoke.mjs`（Playwright 桌機/手機＋核心流程＋線上 post-deploy）、`.github/workflows/verify.yml`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- 以 `node tools/offline.mjs` 產生 `offline.html`（含 `v001 · Beta` 標記），已通過 `tools/verify.mjs` 18/18 驗證與 `file://` 開啟測試。
-- 授權：MIT © 2026 TaiOne；無外部字型、圖片或第三方函式庫。
-- SEO 索引：`index.html` 已加 `canonical` 與 `sitemap` 連結，根目錄新增 `sitemap.xml`（僅列繁中主入口）與 `robots.txt`。
+- 以 `node tools/offline.mjs`（或 `node tools/prepare-preview.mjs`）產生 `offline.html`（含 `v002 · Beta` 標記），已通過 `tools/verify.mjs` 18/18 驗證、`v002 fixedHTML` dry-run 與 `file://` 實開測試。
+- 授權：MIT © 2026 TaiOne；零外部執行期 CDN 依賴（Zero CDN Drift），無外部字型、圖片或第三方函式庫。
+- SEO 與社群卡：`index.html` 含 `canonical`、`sitemap`、`og:type`/`og:title`/`og:description`（及 `<!-- web:head -->` 內 `og:url`、`og:image`、`twitter:card`）。
 
 ## 本次更新的通用偏好與範本同步狀態
-- 2026-12-25 由 `webapp-kit` 範本建立工作檔（保留 `.webapp-kit` 與 `docs/WEBAPP-RULES.md`）；`check.mjs stage-draw` 顯示基準 `b580bef6604c` 已核對。
-- 已補齊 `tools/directory-names.json` 18 語系名稱、`v001 · Beta` 低調標記、`canonical`、`sitemap.xml`、`robots.txt`、`README.md` 公開連結與隱私/授權說明。
+- `2026-12-25`（R2 升級對齊 `webapp-kit` `d6540e5`）：
+  - 四層 `docs/KNOWLEDGE.md`（≤ 150 行）與 `AGENTS.md` 閱讀順序／收尾 SOP 對齊。
+  - 共用 CSS Design Tokens（`--radius: 12px`、`--tap-min: 44px`）、全域 `prefers-reduced-motion: reduce`、WCAG AA 深色對比修正（`--accent: #bf4a34`、`--accent-text: #e8836e`）與全互動元件 ≥ 44×44px。
+  - 防禦性前端：`schemaVersion: 1`＋嚴格反序列化遷移、全域 `error`/`unhandledrejection` 逃生出口 `#errorBanner`（含 `重新載入` 與兩段確認 `重設設定`）。
+  - R053 分享按鈕（歸類：成果／互動型，置於 `.topbar-actions`）：優先呼叫 `navigator.share`，否則複製乾淨網址 `https://peterkuo.github.io/stage-draw/`＋1.8s 不擠動版面 Toast，再失敗才展開 `#shareFallbackBar`；補齊 18 語系翻譯。
+  - 統一微互動：複製紀錄改用 1.8s Toast（按鈕不跳寬）、`?` 開說明、`Esc` 關彈窗、`Ctrl/⌘+S` 下載單檔；修復 `resetPoolBtn` 自動復原、長按空白鍵 `event.repeat`、滾動中切換模式鎖死、`site.js` 語系降級等 4 項細節 Bug。
+  - 視覺打磨：`.draw-card` 紙卡內框與滾動光暈、`.winner-single` 強調底線、`.winner-grid` 置中 `flex-wrap`（5 人對稱不左偏）。
+  - `.github/workflows/verify.yml`＋`tools/smoke.mjs` 已新增。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 測試清單：已登記 `catalog.local`（`"stage-draw": "舞台抽獎"`），發布收尾後已刷新 `webApps.html`。
-- GitHub 公開目錄：已收錄於 `webApps v104`（收錄提交 `2abc0d7`、發布提交 `dc68d82425d04aa0db47b3441d5d16a16ba2fb1d`），含 `app38`/`summary38` 18 語系文案、`data-beta` 低調 `Beta` 標記、`fun` 分類、搜尋詞、雙語 `about/` 介紹頁、SVG 卡片、99 個 URL 的 `sitemap.xml` 與 `offline.html`（`webApps/tools/verify.mjs` 36/36 pass）。主站 `sitemap-sync` 狀態為 `pending`（因本機 DNS 解析異常無法連線 `peterkuo.github.io` 驗證；網路恢復後在 `webApps` 乾淨 `main` 重跑 `node tools/publish.mjs` 即可續跑，不升版）。
+- 本輪**未修改** `webApps` 公開清單（依委任規範交由協調者統一批次同步）。
+- 既有狀態：`webApps v104` 已收錄 `stage-draw`（`Beta` 標記，`fun` 分類），待協調者同步 `v002` 版號與說明。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
 node tools/icons.mjs
 node tools/offline.mjs
 node --test tools/verify.mjs
+node tools/smoke.mjs
 node tools/preview.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/stage-draw`（公開）
 - 發布分支與 Pages 來源：`main` 根目錄（強制 HTTPS）
-- 首次發布提交：`b291c3edf6b1b5724a51df3697bfbd4cf0d5164a`（`v001 · Beta`）
-- GitHub Pages 部署：`deployment 8832863367`、`pages/builds/latest` 為 `built` / `state: success`（`2026-12-25T00:10:51Z`）
+- 上一版發布基準：`a587e3d3801f99e5d8277aee68ab0d1e81b35002`（`v001 · Beta`，已封存至 `history/v001.html`）
 - 正式網址：`https://peterkuo.github.io/stage-draw/`
 
 ## 已測項目與結果、實機待測項目
-- 已測（自動化）：`node --check` 7 支 JS、`node --test tools/verify.mjs`（18 pass / 0 fail / 0 skip）、靜態稽核（78 個 `id` 無重複、無寫死根路徑、無外部 CSS 參照）、Edge 無頭瀏覽器煙霧測試（`1280x800` 與 `390x844` 無水平溢位、0 `console.error`/失敗請求、`v001 · Beta by TaiOne` 顯示正常、`moreAppsLink` 指向 `webApps`、載入範例→抽獎後剩 `11 / 12` 與 `localStorage` 保存、`file://` 離線單檔全過）。
-- 未完成之線上 HTTP 實抓：本機 DNS 目前將 `peterkuo.github.io` 解析至 `202.39.62.156`（`AAAA 2001:b000:1a0:3505:202:39:62:15d`）而非 GitHub Pages IP，導致本機連線逾時，無法從本機執行 HTTP 逐檔比對與主站 `sitemap-sync` 確認；請於正常網路／手機行動網路開啟確認並實測。
-- 待實機確認：iPhone / iPad Safari、Android Chrome 實機觸控手感、鍵盤展開捲動、實際投影機對比度與字級。
+- 已測（自動化）：
+  - `node --check` 8 支 JS（含 `tools/smoke.mjs`）PASS。
+  - `node --test tools/verify.mjs` 18 pass / 0 fail / 0 skip。
+  - `fixedHTML` dry-run on `v002` `offline.html` PASS（100,331 bytes）。
+  - WCAG 對比度腳本計算：亮暗雙主題文字與按鈕皆 ≥ 4.5:1。
+  - 無頭 Edge CDP 煙霧測試：靜態稽核（無重複 ID、OG 齊全、Zero CDN Drift、Design Tokens、reduced-motion）、桌面 `1280x800` 與手機 `390x844` 無水平溢位與頂列重疊、全按鈕 ≥ 44×44px、載入範例→抽獎 `11 / 12`→複製 Toast 不跳寬→缺席補抽 `10 / 12`→批次 5 人 `5 / 12`→R053 乾淨網址分享＋fallback 列→重整還原 `schemaVersion: 1`→`?` 展開 `v001` 歷史版本→`Esc` 關閉→深色模式→錯誤逃生列→`v001` 無版號舊資料遷移→損毀 JSON 降級→`file://` 離線單檔 `v002` 與 `history/v001.html` 皆 0 錯誤全過。
+- 待實機確認：iPhone / iPad Safari、Android Chrome 實機觸控與原生分享選單、鍵盤展開捲動、實際投影機對比度與字級；另待觀察本次 `push` 後 GitHub Actions CI 結果。
 
 ## 已知限制與下一步
-- 目前為 `v001 · Beta`；後續待實機回饋與轉正前補齊完整 18 語系主舞台 UI 翻譯及 `sitemap.xml` 多語條目。
+- 目前為 `v002 · Beta`；後續待實機回饋與轉正前補齊完整 18 語系主舞台 UI 翻譯及 `sitemap.xml` 多語條目。

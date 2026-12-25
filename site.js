@@ -17,7 +17,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
   function report(key) {
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    status.textContent = (messages[document.documentElement.lang] || messages.en)[key];
   }
 
   // On a first, uncontrolled visit the network has already supplied this page.
