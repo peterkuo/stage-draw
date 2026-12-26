@@ -9,7 +9,8 @@ const SHARE_URL = 'https://peterkuo.github.io/stage-draw/';
 const VALID_MODES = ['auto', 'manual', 'instant'];
 const VALID_THEMES = ['light', 'dark'];
 const VALID_SOUNDS = ['off', 'on'];
-const VALID_BATCHES = [1, 2, 3, 5];
+const MIN_BATCH = 1;
+const MAX_BATCH = 50;
 
 const SAMPLE_NAMES = [
   '陳怡君', '林志明', '黃雅婷', '張家豪',
@@ -19,6 +20,7 @@ const SAMPLE_NAMES = [
 
 const language = el('language');
 const helpDialog = el('helpDialog');
+const roundDialog = el('roundDialog');
 const listDialog = el('listDialog');
 const historyDialog = el('historyDialog');
 
@@ -123,6 +125,12 @@ function sanitizeHistoryEntry(item, fallbackOrder) {
   };
 }
 
+function clampBatch(value) {
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(MAX_BATCH, Math.max(MIN_BATCH, n));
+}
+
 function sanitizeState(raw) {
   const base = structuredClone(defaultState);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
@@ -144,7 +152,7 @@ function sanitizeState(raw) {
     ? raw.lastBatchIds.filter(id => typeof id === 'string' && idSet.has(id))
     : [];
   base.prize = typeof raw.prize === 'string' ? raw.prize.trim().slice(0, 60) : '';
-  base.batchSize = VALID_BATCHES.includes(Number(raw.batchSize)) ? Number(raw.batchSize) : 1;
+  base.batchSize = clampBatch(raw.batchSize);
   const maxOrder = history.reduce((acc, h) => Math.max(acc, h.order), 0);
   const savedOrder = Number.isInteger(raw.nextOrder) && raw.nextOrder > 0 ? raw.nextOrder : 1;
   base.nextOrder = Math.max(savedOrder, maxOrder + 1);
@@ -173,12 +181,15 @@ let rollTimer = null;
 let manualPendingPick = null;
 let confirmResetUntil = 0;
 let confirmClearUntil = 0;
+let confirmUndoUntil = 0;
 let confirmErrorResetUntil = 0;
 let resetConfirmTimer = null;
 let clearConfirmTimer = null;
+let undoConfirmTimer = null;
 let errorResetTimer = null;
 let noticeTimer = null;
 let toastTimer = null;
+let toastHideTimer = null;
 let audioCtx = null;
 
 // Guard for site.js update reload check
@@ -330,10 +341,23 @@ function showToast(msg, duration = 1800) {
   const toast = el('toast');
   if (!toast || !msg) return;
   toast.textContent = msg;
+  if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch {}
   toast.classList.add('is-visible');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.classList.remove('is-visible');
+    toastHideTimer = setTimeout(() => {
+      try {
+        if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+          toast.hidePopover();
+        }
+      } catch {}
+    }, 200);
   }, duration);
 }
 
@@ -364,12 +388,19 @@ function applySideToggle() {
 function resetConfirmButtons() {
   confirmResetUntil = 0;
   confirmClearUntil = 0;
+  confirmUndoUntil = 0;
   if (resetConfirmTimer) { clearTimeout(resetConfirmTimer); resetConfirmTimer = null; }
   if (clearConfirmTimer) { clearTimeout(clearConfirmTimer); clearConfirmTimer = null; }
+  if (undoConfirmTimer) { clearTimeout(undoConfirmTimer); undoConfirmTimer = null; }
   const resetBtn = el('resetPoolBtn');
   if (resetBtn) {
     resetBtn.classList.remove('confirming');
     resetBtn.textContent = '全部重放進籤箱';
+  }
+  const undoBtn = el('undoDrawBtn');
+  if (undoBtn) {
+    undoBtn.classList.remove('confirming');
+    undoBtn.textContent = '撤銷這輪';
   }
   for (const id of ['clearSideBtn', 'clearModalBtn']) {
     const b = el(id);
@@ -406,6 +437,10 @@ function renderBatchButtons() {
   for (const btn of el('batchSelector').querySelectorAll('.seg-btn')) {
     const val = Number(btn.dataset.batch);
     btn.setAttribute('aria-pressed', String(val === state.batchSize));
+  }
+  const customInput = el('customBatchInput');
+  if (customInput && document.activeElement !== customInput) {
+    customInput.value = String(state.batchSize);
   }
 }
 
@@ -461,7 +496,8 @@ function renderStage() {
   const total = Math.max(state.totalCount, poolLen + state.history.length);
   const activeWon = state.history.filter(x => x.status !== 'void').length;
 
-  el('prizeHeading').textContent = state.prize ? `本輪：${state.prize}` : '自由抽獎';
+  el('prizeHeadingText').textContent = state.prize ? `本輪：${state.prize}` : '自由抽獎';
+  el('prizeBatchBadge').textContent = `${state.batchSize} 位`;
   el('boxStatusText').textContent = `籤箱剩 ${poolLen} / ${total}`;
   el('topPoolCount').textContent = String(poolLen);
   el('mobilePoolCount').textContent = String(poolLen);
@@ -494,10 +530,17 @@ function renderStage() {
 
   const redrawSingleBtn = el('redrawSingleBtn');
   redrawSingleBtn.hidden = true;
+  const undoDrawBtn = el('undoDrawBtn');
+  undoDrawBtn.hidden = true;
 
   if (!el('cardResult').hidden) {
     const winnersWrap = el('resultWinners');
     winnersWrap.innerHTML = '';
+
+    const canUndoBatch = latestEntries.length > 0 && latestEntries.every(e => e.status !== 'void' && !e.isRedraw);
+    if (canUndoBatch) {
+      undoDrawBtn.hidden = false;
+    }
 
     if (latestEntries.length === 1) {
       const entry = latestEntries[0];
@@ -540,7 +583,8 @@ function renderStage() {
           const rbtn = document.createElement('button');
           rbtn.type = 'button';
           rbtn.className = 'winner-chip-redraw';
-          rbtn.textContent = '缺席補抽';
+          rbtn.textContent = '補抽';
+          rbtn.setAttribute('aria-label', `${entry.name} 缺席補抽`);
           rbtn.onclick = () => handleRedraw(entry.id);
           chip.append(rbtn);
         }
@@ -720,11 +764,52 @@ function handleRedraw(entryId) {
   runRollAnimation(1, true, isSingleBatch);
 }
 
-// --- List & History Modals ---
-function openListModal() {
+function handleUndoLastDraw() {
+  if (isRolling || state.lastBatchIds.length === 0) return;
+  const targets = state.lastBatchIds
+    .map(id => state.history.find(h => h.id === id))
+    .filter(Boolean);
+  if (targets.length === 0 || targets.some(t => t.status === 'void' || t.isRedraw)) return;
+
+  const btn = el('undoDrawBtn');
+  const now = Date.now();
+  if (now > confirmUndoUntil) {
+    confirmUndoUntil = now + 4000;
+    btn.classList.add('confirming');
+    btn.textContent = '再按一次放回籤箱';
+    if (undoConfirmTimer) clearTimeout(undoConfirmTimer);
+    undoConfirmTimer = setTimeout(() => {
+      if (Date.now() >= confirmUndoUntil) {
+        btn.classList.remove('confirming');
+        btn.textContent = '撤銷這輪';
+      }
+    }, 4100);
+    return;
+  }
+
+  const targetIds = new Set(targets.map(t => t.id));
+  for (const t of targets) {
+    state.pool.push(t.name);
+  }
+  state.history = state.history.filter(h => !targetIds.has(h.id));
+  state.lastBatchIds = [];
+  const maxOrder = state.history.reduce((acc, h) => Math.max(acc, h.order), 0);
+  state.nextOrder = maxOrder + 1;
+  resetConfirmButtons();
+  saveState();
+  renderStage();
+  showToast(`已撤銷 ${targets.length} 位並放回籤箱`);
+}
+
+// --- Round, List & History Modals ---
+function openRoundModal() {
   el('prizeInput').value = state.prize;
-  el('namesInput').value = state.rawText;
   renderBatchButtons();
+  roundDialog.showModal();
+}
+
+function openListModal() {
+  el('namesInput').value = state.rawText;
   updateListDialogStats();
   resetConfirmButtons();
   listDialog.showModal();
@@ -741,7 +826,6 @@ function applyListChanges() {
   cancelActiveRoll();
   const raw = el('namesInput').value;
   const names = parseLines(raw);
-  state.prize = el('prizeInput').value.trim();
   state.rawText = raw;
 
   // Preserve already drawn names by removing one occurrence per historical entry
@@ -779,7 +863,6 @@ function resetPoolToFull() {
   const raw = el('namesInput').value;
   const names = parseLines(raw);
   state.rawText = raw;
-  state.prize = el('prizeInput').value.trim();
   state.pool = names.slice();
   state.totalCount = names.length;
   state.history = [];
@@ -818,19 +901,44 @@ function clearHistoryWithConfirm(btn) {
   showNotice('已清空中獎紀錄');
 }
 
-function formatHistoryText() {
+function formatHistoryText(includeVoid = false) {
   if (state.history.length === 0) return '';
-  const lines = state.history.map(item => {
-    const num = `#${String(item.order).padStart(2, '0')}`;
-    const prize = item.prize ? `[${item.prize}] ` : '';
-    const suffix = item.status === 'void' ? '（缺席・已補抽）' : (item.isRedraw ? '（補抽）' : '');
-    return `${num} ${prize}${item.name}${suffix}`;
-  });
-  return `【舞台抽獎 中獎紀錄】\n${lines.join('\n')}`;
+  if (includeVoid) {
+    const lines = state.history.map(item => {
+      const num = `#${String(item.order).padStart(2, '0')}`;
+      const prize = item.prize ? `[${item.prize}] ` : '';
+      const suffix = item.status === 'void' ? '（缺席・已補抽）' : (item.isRedraw ? '（補抽）' : '');
+      return `${num} ${prize}${item.name}${suffix}`;
+    });
+    return `【舞台抽獎 完整紀錄】\n${lines.join('\n')}`;
+  }
+
+  const valid = state.history.filter(item => item.status !== 'void');
+  if (valid.length === 0) return '';
+
+  const hasAnyPrize = valid.some(item => Boolean(item.prize));
+  if (!hasAnyPrize) {
+    const lines = valid.map((item, idx) => `${idx + 1}. ${item.name}`);
+    return `【得獎名單】\n${lines.join('\n')}\n\n— 舞台抽獎`;
+  }
+
+  const groups = new Map();
+  for (const item of valid) {
+    const key = item.prize || '自由抽獎';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item.name);
+  }
+
+  const sections = [];
+  for (const [prize, names] of groups.entries()) {
+    const list = names.map((name, idx) => `${idx + 1}. ${name}`).join('\n');
+    sections.push(`▸ ${prize}（${names.length} 位）\n${list}`);
+  }
+  return `【得獎名單】\n\n${sections.join('\n\n')}\n\n— 舞台抽獎`;
 }
 
-async function copyHistory(showFallbackInModal) {
-  const text = formatHistoryText();
+async function copyHistory(showFallbackInModal, includeVoid = false) {
+  const text = formatHistoryText(includeVoid);
   if (!text) {
     showToast('目前沒有中獎紀錄可複製');
     return;
@@ -838,7 +946,7 @@ async function copyHistory(showFallbackInModal) {
   try {
     if (!navigator.clipboard || !navigator.clipboard.writeText) throw Error('no clipboard');
     await navigator.clipboard.writeText(text);
-    showToast('已複製中獎紀錄');
+    showToast(includeVoid ? '已複製完整紀錄（含作廢）' : '已複製公告版得獎名單');
   } catch {
     if (showFallbackInModal) {
       el('copyFallbackText').value = text;
@@ -896,9 +1004,12 @@ function setupFullscreen() {
   }
   btn.hidden = false;
   const sync = () => {
-    btn.textContent = document.fullscreenElement ? '退出全螢幕' : '全螢幕';
+    const active = Boolean(document.fullscreenElement);
+    document.documentElement.classList.toggle('is-fullscreen', active);
+    btn.textContent = active ? '退出全螢幕' : '全螢幕';
   };
-  btn.onclick = async () => {
+  btn.onclick = async event => {
+    if (event && event.detail > 0) btn.blur();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
@@ -911,12 +1022,59 @@ function setupFullscreen() {
 
 // --- Event Bindings ---
 el('drawBtn').onclick = handleDrawButton;
-el('shareBtn').onclick = handleShare;
+el('shareBtn').onclick = event => {
+  if (event && event.detail > 0) el('shareBtn').blur();
+  handleShare();
+};
 el('shareFallbackClose').onclick = () => { el('shareFallbackBar').hidden = true; };
 
 el('redrawSingleBtn').onclick = () => {
   const id = el('redrawSingleBtn').dataset.entryId;
   if (id) handleRedraw(id);
+};
+el('undoDrawBtn').onclick = handleUndoLastDraw;
+
+el('prizeHeading').onclick = event => {
+  if (event && event.detail > 0) el('prizeHeading').blur();
+  openRoundModal();
+};
+el('roundDoneBtn').onclick = () => roundDialog.close();
+
+el('prizeInput').oninput = () => {
+  state.prize = el('prizeInput').value.trim().slice(0, 60);
+  saveState();
+  renderStage();
+};
+
+el('prizeInput').onkeydown = event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    roundDialog.close();
+  }
+};
+
+el('customBatchInput').oninput = () => {
+  const raw = el('customBatchInput').value.trim();
+  if (!raw) return;
+  state.batchSize = clampBatch(raw);
+  renderBatchButtons();
+  saveState();
+  renderStage();
+};
+
+el('customBatchInput').onchange = () => {
+  state.batchSize = clampBatch(el('customBatchInput').value);
+  el('customBatchInput').value = String(state.batchSize);
+  renderBatchButtons();
+  saveState();
+  renderStage();
+};
+
+el('customBatchInput').onkeydown = event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    roundDialog.close();
+  }
 };
 
 el('openListTop').onclick = openListModal;
@@ -951,8 +1109,8 @@ el('dedupeBtn').onclick = () => {
 el('batchSelector').onclick = event => {
   const btn = event.target.closest('.seg-btn');
   if (!btn) return;
-  const val = Number(btn.dataset.batch);
-  state.batchSize = VALID_BATCHES.includes(val) ? val : 1;
+  state.batchSize = clampBatch(btn.dataset.batch);
+  el('customBatchInput').value = String(state.batchSize);
   renderBatchButtons();
   saveState();
   renderStage();
@@ -961,12 +1119,17 @@ el('batchSelector').onclick = event => {
 el('applyListBtn').onclick = applyListChanges;
 el('resetPoolBtn').onclick = resetPoolToFull;
 
-el('copySideBtn').onclick = () => copyHistory(false);
-el('copyModalBtn').onclick = () => copyHistory(true);
+el('copySideBtn').onclick = event => {
+  if (event && event.detail > 0) el('copySideBtn').blur();
+  copyHistory(false, false);
+};
+el('copyModalBtn').onclick = () => copyHistory(true, false);
+el('copyFullModalBtn').onclick = () => copyHistory(true, true);
 el('clearSideBtn').onclick = () => clearHistoryWithConfirm(el('clearSideBtn'));
 el('clearModalBtn').onclick = () => clearHistoryWithConfirm(el('clearModalBtn'));
 
-el('toggleSideBtn').onclick = () => {
+el('toggleSideBtn').onclick = event => {
+  if (event && event.detail > 0) el('toggleSideBtn').blur();
   prefs.sideOpen = !prefs.sideOpen;
   savePrefs();
   applySideToggle();
@@ -1001,16 +1164,24 @@ el('testSoundBtn').onclick = () => playTone('test');
 // Keyboard shortcuts (? opens Help, Space / Enter draws, Esc handled by native dialog)
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented) return;
-  if (helpDialog.open || listDialog.open || historyDialog.open) return;
-  const tag = document.activeElement?.tagName;
+  if (helpDialog.open || roundDialog.open || listDialog.open || historyDialog.open) return;
+  const activeEl = document.activeElement;
+  const tag = activeEl?.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key === '?') {
     event.preventDefault();
     helpDialog.showModal();
     return;
   }
-  if (tag === 'BUTTON' || event.repeat) return;
-  if (event.code === 'Space' || event.key === 'Enter') {
+  if (event.repeat) return;
+  if (event.code === 'Space') {
+    if (tag === 'BUTTON' && activeEl === el('drawBtn')) return;
+    event.preventDefault();
+    handleDrawButton();
+    return;
+  }
+  if (tag === 'BUTTON') return;
+  if (event.key === 'Enter') {
     event.preventDefault();
     handleDrawButton();
   }

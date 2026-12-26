@@ -54,7 +54,11 @@
     <div class="workspace" id="workspace">
       <main class="stage" aria-live="polite">
         <div class="stage-meta">
-          <div class="prize-heading" id="prizeHeading">自由抽獎</div>
+          <button class="prize-heading" id="prizeHeading" type="button" aria-haspopup="dialog" title="點擊設定本輪獎項與抽出人數">
+            <span id="prizeHeadingText">自由抽獎</span>
+            <span class="prize-heading-badge" id="prizeBatchBadge">1 位</span>
+            <span class="prize-heading-caret" aria-hidden="true">▾</span>
+          </button>
           <div class="box-status">
             <span class="box-label" id="boxStatusText">籤箱剩 0 / 0</span>
             <div class="box-meter" aria-hidden="true">
@@ -92,6 +96,7 @@
 
         <div class="sub-action-slot">
           <button id="redrawSingleBtn" class="redraw-btn" type="button" hidden>缺席・補抽這 1 位</button>
+          <button id="undoDrawBtn" class="redraw-btn" type="button" hidden>撤銷這輪</button>
           <span id="stageNotice" class="stage-notice" role="status" aria-live="polite"></span>
         </div>
 
@@ -124,10 +129,10 @@
     </div>
   </div>
 
-  <!-- 名單與本輪設定 -->
-  <dialog id="listDialog" class="sheet-dialog" aria-labelledby="listDialogTitle">
+  <!-- 本輪獎項與抽出人數設定（獨立微彈窗，不暴露參與名單） -->
+  <dialog id="roundDialog" class="sheet-dialog round-dialog" aria-labelledby="roundDialogTitle">
     <form method="dialog" class="dialog-head">
-      <h2 id="listDialogTitle">名單與本輪設定</h2>
+      <h2 id="roundDialogTitle">本輪設定</h2>
       <button class="icon-btn" type="submit" aria-label="關閉">×</button>
     </form>
 
@@ -139,20 +144,40 @@
 
       <div class="field-group">
         <span class="field-label">單次抽出人數</span>
-        <div class="segmented" id="batchSelector" role="group" aria-label="單次抽出人數">
+        <div class="segmented segmented-5" id="batchSelector" role="group" aria-label="單次抽出人數">
           <button type="button" class="seg-btn" data-batch="1" aria-pressed="true">1 位</button>
           <button type="button" class="seg-btn" data-batch="2" aria-pressed="false">2 位</button>
           <button type="button" class="seg-btn" data-batch="3" aria-pressed="false">3 位</button>
           <button type="button" class="seg-btn" data-batch="5" aria-pressed="false">5 位</button>
+          <button type="button" class="seg-btn" data-batch="10" aria-pressed="false">10 位</button>
+        </div>
+        <div class="custom-batch-row">
+          <label for="customBatchInput">自訂人數（1–50）</label>
+          <input id="customBatchInput" type="number" min="1" max="50" inputmode="numeric" value="1">
         </div>
       </div>
 
+      <div class="dialog-actions">
+        <button id="roundDoneBtn" class="primary-action-btn" type="button">完成</button>
+      </div>
+      <p class="dialog-hint">修改後立即生效，不會更動摸彩箱內的參與名單。</p>
+    </div>
+  </dialog>
+
+  <!-- 參與名單管理 -->
+  <dialog id="listDialog" class="sheet-dialog" aria-labelledby="listDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="listDialogTitle">參與名單</h2>
+      <button class="icon-btn" type="submit" aria-label="關閉">×</button>
+    </form>
+
+    <div class="dialog-body">
       <div class="field-group">
         <div class="label-row">
           <label for="namesInput">參與名單（一行一位）</label>
           <span class="muted-count" id="inputLineCount">共 0 位</span>
         </div>
-        <textarea id="namesInput" rows="8" spellcheck="false" placeholder="每行輸入一位姓名或編號&#10;可直接從 Excel、LINE 或記事本貼上"></textarea>
+        <textarea id="namesInput" rows="9" spellcheck="false" placeholder="每行輸入一位姓名或編號&#10;可直接從 Excel、LINE 或記事本貼上"></textarea>
         <div class="dup-bar" id="dupBar" hidden>
           <span id="dupText"></span>
           <button id="dedupeBtn" class="mini-btn" type="button">一鍵去重</button>
@@ -185,6 +210,7 @@
         <textarea id="copyFallbackText" rows="4" readonly></textarea>
       </div>
       <div class="history-modal-foot">
+        <button id="copyFullModalBtn" class="text-btn" type="button">複製含作廢紀錄</button>
         <button id="clearModalBtn" class="danger-text-btn" type="button">清空紀錄</button>
       </div>
     </div>
@@ -200,9 +226,10 @@
     <section class="help-section">
       <h3>快速上手</h3>
       <p>點選「<strong>名單</strong>」貼上每行一位的參與名單，按下「<strong>套用到摸彩箱</strong>」即可開始。抽出的人會自動移出籤箱，不會重複中獎。</p>
-      <p>若中獎者不在現場，可在揭曉後點選「<strong>缺席・補抽</strong>」，系統會劃線保留原紀錄並立即補抽 1 位替補。</p>
+      <p>點擊舞台上方獎項標題（預設「<strong>自由抽獎 ▾</strong>」）即可獨立切換本輪獎項名稱與單次抽出人數，投影時不會露出原始名單。</p>
+      <p>若中獎者不在現場，可在揭曉後點選「<strong>缺席・補抽</strong>」，系統會劃線保留原紀錄並立即補抽 1 位替補；若誤觸抽獎也可點「<strong>撤銷這輪</strong>」放回籤箱。</p>
       <p>所有名單與中獎紀錄會自動保存在本機瀏覽器，<strong>重新整理也不會遺失</strong>；電腦投影時可按 <strong>空白鍵</strong> 抽獎並切換 <strong>全螢幕</strong>。</p>
-      <p class="shortcut-note">快捷鍵：<strong>空白鍵 / Enter</strong> 抽獎 · <strong>?</strong> 開啟說明 · <strong>Esc</strong> 關閉視窗 · <strong>Ctrl+S / ⌘S</strong> 下載離線單檔。長時間投影請於系統設定延長自動鎖屏（本工具不使用無聲音訊防休眠）。</p>
+      <p class="shortcut-note">快捷鍵：<strong>空白鍵 / Enter</strong> 抽獎 · <strong>?</strong> 開啟說明 · <strong>Esc</strong> 關閉視窗 · <strong>Ctrl+S / ⌘S</strong> 下載離線單檔。長時間投影建議於系統設定延長自動鎖屏。</p>
     </section>
 
     <section class="help-section prefs-section">
@@ -236,6 +263,7 @@
         <label for="language" data-text="language">語言</label>
         <select id="language" aria-label="Language"></select>
       </div>
+      <p class="pref-hint">主舞台目前為繁體中文；此語言設定套用於說明、分享提示與版本更新。</p>
     </section>
 
     <!-- web:install -->
@@ -270,7 +298,7 @@
     </footer>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div id="shareFallbackBar" class="floating-bar share-fallback-bar" role="region" aria-label="分享連結" hidden>
     <label for="shareFallbackInput" id="shareFallbackLabel" data-text="shareManual">請手動複製分享連結：</label>

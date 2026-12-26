@@ -11,18 +11,23 @@
 - 刻意省略：登入／雲端同步、權重黑箱、3D 轉盤／BGM、`.xlsx` 解析依賴、URL 帶入名單與 Siri 語音捷徑。
 
 ## 檔案分工、資料保存、版本與快取機制
-- 主程式：`index.html`、`style.css`、`app.js`、`site.js`、`locales.js`（18 語系含 R053 分享鍵）、`version.js`（目前 `v002`）、`download.js`、`versions.js`、`sw.js`、`manifest.webmanifest`。
+- 主程式：`index.html`、`style.css`、`app.js`、`site.js`、`locales.js`（18 語系含 R053 分享鍵）、`version.js`（目前 `v004`）、`download.js`、`versions.js`、`sw.js`、`manifest.webmanifest`。
 - 歷史封存：`history/index.json`、`history/v001.html`（已由 `a587e3d3801f99e5d8277aee68ab0d1e81b35002` 封存，含 CSP 與獨立儲存前綴）。
 - 資料保存：`localStorage` 使用專屬鍵 `stage-draw.state.v1`、`stage-draw.prefs.v1`、`stage-draw.language`，全面包 `try/catch` 並帶 `schemaVersion: 1`，支援遷移 `v001` 舊資料與損毀 JSON 安全降級。
 - `site.js` 的 `canApplyUpdate()` 透過 `isDrawBusy()` 保護抽獎進行中與有紀錄時不自動重載。
 - CI 與測試：`tools/verify.mjs`（靜態與離線／封存驗證）、`tools/smoke.mjs`（Playwright 桌機/手機＋核心流程＋線上 post-deploy）、`.github/workflows/verify.yml`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- 以 `node tools/offline.mjs`（或 `node tools/prepare-preview.mjs`）產生 `offline.html`（含 `v002 · Beta` 標記），已通過 `tools/verify.mjs` 18/18 驗證、`v002 fixedHTML` dry-run 與 `file://` 實開測試。
+- 以 `node tools/offline.mjs`（或 `node tools/prepare-preview.mjs`）產生 `offline.html`（`v004`），已通過 `tools/verify.mjs` 18/18 驗證、`stability-lint`（0 error / 0 warn）與 `stability-smoke`（5/5 gates）。
 - 授權：MIT © 2026 TaiOne；零外部執行期 CDN 依賴（Zero CDN Drift），無外部字型、圖片或第三方函式庫。
 - SEO 與社群卡：`index.html` 含 `canonical`、`sitemap`、`og:type`/`og:title`/`og:description`（及 `<!-- web:head -->` 內 `og:url`、`og:image`、`twitter:card`）。
 
 ## 本次更新的通用偏好與範本同步狀態
+- `2026-12-26`（`v004` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）：
+  - **Top 1 本輪設定解耦**：將 `#prizeInput` 與 `#batchSelector`（擴充 1/2/3/5/10 與自訂 1–50）從 `#listDialog` 拆出至獨立 `#roundDialog`，點擊主舞台 `#prizeHeading` 即可即時修改並統一即時存檔，投影時不再暴露參與名單與重放危險鈕，徹底消除儲存分裂 Bug；`#listDialog` 專注管理參與名單。
+  - **Top 2 消滅空白鍵焦點陷阱與空畫面雙紅鈕**：修正點擊頂列工具鈕（`#fullscreenBtn`、`#toggleSideBtn`、`#shareBtn` 等）後按 `Space` 誤觸原按鈕而非抽獎的焦點陷阱（點擊自動 `blur()` ＋ 全域 `keydown` 保留 `Enter` 無障礙並攔截 `Space` 抽獎）；將 `.accent-outline-btn` 改回真正的描邊次要樣式，空畫面只留單一主視覺焦點。
+  - **Top 3 手機 5 人精簡橫排、公告版複製與撤銷這輪**：手機直向（≤640px）批次 `.winner-chip` 改為精簡橫排（左編號姓名、右 44px「補抽」鈕），5 人結果不擠壓主抽獎鈕；`copyHistory()` 預設輸出過濾缺席者且依獎項分組的公告版得獎名單（彈窗頁尾保留「複製含作廢紀錄」）；新增「撤銷這輪」（4 秒兩段確認放回籤箱，對已標記缺席補抽者不放回以守住公信力憲法）。
+  - **基準與收斂**：`#toast` 補上 `popover="manual"`（R098 Top Layer Toast）、全螢幕自動收合頂列多餘控台與右側紀錄（純淨舞台）、移除 `#helpDialog` 工程師括號自白與未使用 `.beta-tag`、補上 `#language` 適用範圍提示、對齊 `README.md`／`AGENTS.md`／`HANDOFF.md` 版號至 `v004`。
 - `2026-12-25`（R2 升級對齊 `webapp-kit` `d6540e5`）：
   - 四層 `docs/KNOWLEDGE.md`（≤ 150 行）與 `AGENTS.md` 閱讀順序／收尾 SOP 對齊。
   - 共用 CSS Design Tokens（`--radius: 12px`、`--tap-min: 44px`）、全域 `prefers-reduced-motion: reduce`、WCAG AA 深色對比修正（`--accent: #bf4a34`、`--accent-text: #e8836e`）與全互動元件 ≥ 44×44px。
@@ -52,13 +57,13 @@ node tools/preview.mjs
 - 正式網址：`https://peterkuo.github.io/stage-draw/`
 
 ## 已測項目與結果、實機待測項目
-- 已測（自動化）：
-  - `node --check` 8 支 JS（含 `tools/smoke.mjs`）PASS。
+- 已測（自動化，`v004`）：
+  - `node tools/offline.mjs` 重建離線單檔 PASS。
+  - `node --check app.js`、`site.js`、`version.js` PASS。
   - `node --test tools/verify.mjs` 18 pass / 0 fail / 0 skip。
-  - `fixedHTML` dry-run on `v002` `offline.html` PASS（100,331 bytes）。
-  - WCAG 對比度腳本計算：亮暗雙主題文字與按鈕皆 ≥ 4.5:1。
-  - 無頭 Edge CDP 煙霧測試：靜態稽核（無重複 ID、OG 齊全、Zero CDN Drift、Design Tokens、reduced-motion）、桌面 `1280x800` 與手機 `390x844` 無水平溢位與頂列重疊、全按鈕 ≥ 44×44px、載入範例→抽獎 `11 / 12`→複製 Toast 不跳寬→缺席補抽 `10 / 12`→批次 5 人 `5 / 12`→R053 乾淨網址分享＋fallback 列→重整還原 `schemaVersion: 1`→`?` 展開 `v001` 歷史版本→`Esc` 關閉→深色模式→錯誤逃生列→`v001` 無版號舊資料遷移→損毀 JSON 降級→`file://` 離線單檔 `v002` 與 `history/v001.html` 皆 0 錯誤全過。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs stage-draw`：PASS（0 error, 0 warn，R098 Top Layer Toast 通過）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs stage-draw`：PASS（5/5 gates）。
 - 待實機確認：iPhone / iPad Safari、Android Chrome 實機觸控與原生分享選單、鍵盤展開捲動、實際投影機對比度與字級；另待觀察本次 `push` 後 GitHub Actions CI 結果。
 
 ## 已知限制與下一步
-- 目前為 `v002 · Beta`；後續待實機回饋與轉正前補齊完整 18 語系主舞台 UI 翻譯及 `sitemap.xml` 多語條目。
+- 目前為 `v004`；後續可評估補齊完整 18 語系主舞台 UI 翻譯及 `sitemap.xml` 多語條目。

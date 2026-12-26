@@ -1,15 +1,15 @@
 # Stage Draw (舞台抽獎)
 
-[Open Stage Draw (Beta)](https://peterkuo.github.io/stage-draw/) · [App directory](https://peterkuo.github.io/webApps/)
+[Open Stage Draw](https://peterkuo.github.io/stage-draw/) · [App directory](https://peterkuo.github.io/webApps/)
 
-A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Currently released as **`v002 · Beta`**.
+A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Currently released as **`v004`**.
 
 ## Features
 - **Zero-ad offline stage**: Paste a line-separated participant list and start drawing immediately—no login, no ads, no network dependency.
 - **No-repeat acrylic box metaphor**: Drawn names are automatically removed from the remaining pool, with a live remaining count and progress bar.
-- **Absentee redraw**: Mark an absent winner as void (strikethrough preserved in history for transparency) and draw a replacement immediately.
-- **Batch draw & optional prize label**: Draw 1, 2, 3, or 5 winners per round with an optional current prize title.
-- **Auto-save & one-click copy**: Pool, settings, and draw history persist in `localStorage` (schema-versioned with safe fallback on corrupt data), with one-click plain-text copy and non-shifting 1.8s toast feedback.
+- **Projector-safe round settings**: Click the prize heading on stage to switch prize title and batch size (`1 / 2 / 3 / 5 / 10` or custom `1–50`) instantly without ever opening or exposing the participant list on screen.
+- **Absentee redraw & undo**: Mark an absent winner as void (strikethrough preserved in history for transparency) and draw a replacement immediately, or undo an accidental fresh draw back into the pool with two-step confirmation.
+- **Auto-save & clean announcement copy**: Pool, settings, and draw history persist in `localStorage` (schema-versioned with safe fallback on corrupt data), with one-click announcement copy (grouped by prize, excluding voided entries) plus optional full-log copy and Top Layer Toast feedback.
 - **One-tap clean sharing (R053)**: Share button in the top bar uses the native Share Sheet when available or copies the clean public URL (`https://peterkuo.github.io/stage-draw/`) without ever exposing participant names.
 - **Projector & mobile friendly**: Clean Muji-inspired warm paper theme plus WCAG AA Dark Stage mode, optional Web Audio chime (muted by default), collapsible desktop history sidebar, fullscreen toggle, and full `>= 44×44px` touch targets.
 - **Keyboard shortcuts**: `Space`/`Enter` draw, `?` open Help, `Esc` close dialog, `Ctrl+S` (`⌘S` on macOS) download standalone offline `stage-draw.html`.
@@ -23,8 +23,8 @@ A zero-ad, fully offline stage raffle / lucky draw web app designed for projecto
 - **iPhone / iPad (Safari)**: Tap Share → Add to Home Screen → Add.
 - **Android (Chrome)**: Open the ⋮ menu → Install / Add to Home screen.
 
-## Languages & Beta Limitations
-- In this Beta release (`v002 · Beta`), the main stage interface is in Traditional Chinese; the Help (`?`) update/install controls, R053 share labels/toasts, and version history support 18 languages. Full 18-language stage UI translation and multi-device real-hardware polishing are planned before removing the Beta label.
+## Languages & Scope
+- In `v004`, the main stage interface is in Traditional Chinese; the Help (`?`) update/install controls, R053 share labels/toasts, and version history support 18 languages.
 - Intentionally omitted: cloud sync, login, weighted odds, 3D wheels/BGM, `.xlsx` parsing dependencies, URL-embedded participant lists, and Siri shortcuts.
 
 ## Privacy

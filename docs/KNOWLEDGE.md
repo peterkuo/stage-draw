@@ -52,3 +52,4 @@
 ## 📥 第四層：近期討論收件區（待壓縮）
 
 - `2026-12-25`：完成 `v002 · Beta`（R2 規範升級 `d6540e5`、R053 分享鍵、Open Graph、WCAG AA 深色對比修正、44px 觸控區、非抖動 Toast、全域錯誤逃生門、`.github/workflows/verify.yml`＋`tools/smoke.mjs`、封存 `history/v001.html`）。
+- `2026-12-26`：完成 `v004`（依 `docs/REVIEW.md` 拆出 `#roundDialog` 避免投影露餡並解決儲存分裂、支援 1–50 自訂人數、修正空白鍵焦點陷阱與空畫面雙紅鈕、手機 5 人精簡橫排、公告版分組複製、撤銷這輪兩段確認、R098 Top Layer Toast 與全螢幕純淨舞台）。
