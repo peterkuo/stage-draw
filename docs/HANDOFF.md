@@ -67,3 +67,5 @@ node tools/preview.mjs
 
 ## 已知限制與下一步
 - 目前為 `v004`；後續可評估補齊完整 18 語系主舞台 UI 翻譯及 `sitemap.xml` 多語條目。
+
+- 2026-12-27 (v005): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
