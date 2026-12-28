@@ -174,7 +174,19 @@ function loadJSON(key, sanitize) {
 }
 
 let prefs = loadJSON(STORAGE_PREFS, sanitizePrefs);
-let state = loadJSON(STORAGE_STATE, sanitizeState);
+function boxSnapshot() {
+  try { return localStorage.getItem(STORAGE_STATE); }
+  catch { return null; }
+}
+function readBox(snapshot) {
+  try { return sanitizeState(JSON.parse(snapshot)); }
+  catch { return sanitizeState(null); }
+}
+let savedBox = boxSnapshot();
+let state = readBox(savedBox);
+let localOnly = false;
+let boxGeneration = 0;
+let pendingAbsence = null;
 let isRolling = false;
 let activeRollMode = 'auto';
 let rollTimer = null;
@@ -199,12 +211,52 @@ function isDrawBusy() {
 
 function saveState() {
   state.schemaVersion = SCHEMA_VERSION;
+  state.revision = crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`;
   try {
-    localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+    if (localOnly) throw new Error('Local session');
+    const snapshot = JSON.stringify(state);
+    localStorage.setItem(STORAGE_STATE, snapshot);
+    savedBox = snapshot;
   } catch {
-    showNotice('本機空間不足，無法自動儲存');
+    localOnly = true;
+    showNotice('本頁暫時無法儲存，請保留本頁並複製紀錄');
   }
 }
+
+// The host must see the current draw before acting. Never replay stale intent.
+function currentBox() {
+  if (localOnly) return true;
+  const snapshot = boxSnapshot();
+  if (snapshot === savedBox) return true;
+  boxGeneration++;
+  cancelActiveRoll();
+  resetConfirmButtons();
+  confirmErrorResetUntil = 0;
+  savedBox = snapshot;
+  state = readBox(snapshot);
+  if (roundDialog.open) roundDialog.close();
+  if (historyDialog.open) el('copyFallback').hidden = true;
+  renderStage();
+  showToast('另一頁已變更籤箱，本次未執行。請確認最新紀錄後再操作。', 4200);
+  return false;
+}
+
+function guardBox(action) {
+  return (...args) => {
+    const generation = boxGeneration;
+    const commit = () => {
+      if (generation === boxGeneration && currentBox()) return action(...args);
+    };
+    if (!localOnly && navigator.locks) return navigator.locks.request(STORAGE_STATE, commit);
+    return commit();
+  };
+}
+
+window.addEventListener('storage', event => {
+  if (!localOnly && (event.key === STORAGE_STATE || event.key === null) && boxSnapshot() !== savedBox) {
+    showNotice('另一頁已更新，請核對籤箱。可重整查看最新紀錄。', 5000);
+  }
+});
 
 function savePrefs() {
   prefs.schemaVersion = SCHEMA_VERSION;
@@ -233,7 +285,7 @@ el('errorReloadBtn').onclick = () => {
   history.go(0);
 };
 
-el('errorResetBtn').onclick = () => {
+el('errorResetBtn').onclick = guardBox(() => {
   const btn = el('errorResetBtn');
   const now = Date.now();
   if (now > confirmErrorResetUntil) {
@@ -254,7 +306,7 @@ el('errorResetBtn').onclick = () => {
   try { localStorage.removeItem(STORAGE_STATE); } catch {}
   try { localStorage.removeItem(STORAGE_LANG); } catch {}
   history.go(0);
-};
+});
 
 el('errorDismissBtn').onclick = () => {
   el('errorBanner').hidden = true;
@@ -412,6 +464,7 @@ function resetConfirmButtons() {
 }
 
 function cancelActiveRoll() {
+  pendingAbsence = null;
   if (rollTimer) {
     clearTimeout(rollTimer);
     rollTimer = null;
@@ -585,7 +638,7 @@ function renderStage() {
           rbtn.className = 'winner-chip-redraw';
           rbtn.textContent = '補抽';
           rbtn.setAttribute('aria-label', `${entry.name} 缺席補抽`);
-          rbtn.onclick = () => handleRedraw(entry.id);
+          rbtn.onclick = guardBox(() => handleRedraw(entry.id));
           chip.append(rbtn);
         }
         grid.append(chip);
@@ -643,6 +696,9 @@ function pickFromPool(count) {
 }
 
 function finalizeDraw(picks, isRedraw = false, replaceBatch = true) {
+  resetConfirmButtons();
+  if (isRedraw && pendingAbsence) pendingAbsence.status = 'void';
+  pendingAbsence = null;
   const newIds = [];
   for (const name of picks) {
     const entry = {
@@ -716,8 +772,9 @@ function runRollAnimation(count, isRedraw = false, replaceBatch = true) {
     if (step < delays.length) {
       rollTimer = setTimeout(nextStep, delays[step++]);
     } else {
-      const picks = pickFromPool(count);
-      finalizeDraw(picks, isRedraw, replaceBatch);
+      guardBox(() => {
+        if (isRolling) finalizeDraw(pickFromPool(count), isRedraw, replaceBatch);
+      })();
     }
   };
   nextStep();
@@ -731,7 +788,7 @@ function stopManualRoll() {
   finalizeDraw(picks, isRedraw, replaceBatch);
 }
 
-function handleDrawButton() {
+const handleDrawButton = guardBox(() => {
   if (isRolling) {
     if (activeRollMode === 'manual') stopManualRoll();
     return;
@@ -747,7 +804,7 @@ function handleDrawButton() {
   }
   showNotice('');
   runRollAnimation(state.batchSize, false, true);
-}
+});
 
 function handleRedraw(entryId) {
   if (isRolling) return;
@@ -757,10 +814,9 @@ function handleRedraw(entryId) {
     showNotice('籤箱已空，無法補抽');
     return;
   }
-  target.status = 'void';
+  pendingAbsence = target;
   const isSingleBatch = state.lastBatchIds.length === 1;
-  saveState();
-  showNotice(`已標記「${target.name}」缺席，立即補抽 1 位`);
+  showNotice(`為「${target.name}」補抽 1 位，揭曉時一併標記缺席`);
   runRollAnimation(1, true, isSingleBatch);
 }
 
@@ -938,6 +994,7 @@ function formatHistoryText(includeVoid = false) {
 }
 
 async function copyHistory(showFallbackInModal, includeVoid = false) {
+  if (!currentBox()) return;
   const text = formatHistoryText(includeVoid);
   if (!text) {
     showToast('目前沒有中獎紀錄可複製');
@@ -1028,11 +1085,11 @@ el('shareBtn').onclick = event => {
 };
 el('shareFallbackClose').onclick = () => { el('shareFallbackBar').hidden = true; };
 
-el('redrawSingleBtn').onclick = () => {
+el('redrawSingleBtn').onclick = guardBox(() => {
   const id = el('redrawSingleBtn').dataset.entryId;
   if (id) handleRedraw(id);
-};
-el('undoDrawBtn').onclick = handleUndoLastDraw;
+});
+el('undoDrawBtn').onclick = guardBox(handleUndoLastDraw);
 
 el('prizeHeading').onclick = event => {
   if (event && event.detail > 0) el('prizeHeading').blur();
@@ -1040,11 +1097,11 @@ el('prizeHeading').onclick = event => {
 };
 el('roundDoneBtn').onclick = () => roundDialog.close();
 
-el('prizeInput').oninput = () => {
+el('prizeInput').oninput = guardBox(() => {
   state.prize = el('prizeInput').value.trim().slice(0, 60);
   saveState();
   renderStage();
-};
+});
 
 el('prizeInput').onkeydown = event => {
   if (event.key === 'Enter') {
@@ -1053,22 +1110,22 @@ el('prizeInput').onkeydown = event => {
   }
 };
 
-el('customBatchInput').oninput = () => {
+el('customBatchInput').oninput = guardBox(() => {
   const raw = el('customBatchInput').value.trim();
   if (!raw) return;
   state.batchSize = clampBatch(raw);
   renderBatchButtons();
   saveState();
   renderStage();
-};
+});
 
-el('customBatchInput').onchange = () => {
+el('customBatchInput').onchange = guardBox(() => {
   state.batchSize = clampBatch(el('customBatchInput').value);
   el('customBatchInput').value = String(state.batchSize);
   renderBatchButtons();
   saveState();
   renderStage();
-};
+});
 
 el('customBatchInput').onkeydown = event => {
   if (event.key === 'Enter') {
@@ -1085,7 +1142,7 @@ el('openHistoryMobile').onclick = openHistoryModal;
 listDialog.addEventListener('close', resetConfirmButtons);
 historyDialog.addEventListener('close', resetConfirmButtons);
 
-el('loadSampleBtn').onclick = () => {
+el('loadSampleBtn').onclick = guardBox(() => {
   cancelActiveRoll();
   state.rawText = SAMPLE_NAMES.join('\n');
   state.pool = SAMPLE_NAMES.slice();
@@ -1096,7 +1153,7 @@ el('loadSampleBtn').onclick = () => {
   saveState();
   renderStage();
   showNotice(`已載入 ${SAMPLE_NAMES.length} 位範例名單`);
-};
+});
 
 el('namesInput').oninput = updateListDialogStats;
 
@@ -1106,7 +1163,7 @@ el('dedupeBtn').onclick = () => {
   updateListDialogStats();
 };
 
-el('batchSelector').onclick = event => {
+el('batchSelector').onclick = guardBox(event => {
   const btn = event.target.closest('.seg-btn');
   if (!btn) return;
   state.batchSize = clampBatch(btn.dataset.batch);
@@ -1114,10 +1171,10 @@ el('batchSelector').onclick = event => {
   renderBatchButtons();
   saveState();
   renderStage();
-};
+});
 
-el('applyListBtn').onclick = applyListChanges;
-el('resetPoolBtn').onclick = resetPoolToFull;
+el('applyListBtn').onclick = guardBox(applyListChanges);
+el('resetPoolBtn').onclick = guardBox(resetPoolToFull);
 
 el('copySideBtn').onclick = event => {
   if (event && event.detail > 0) el('copySideBtn').blur();
@@ -1125,8 +1182,8 @@ el('copySideBtn').onclick = event => {
 };
 el('copyModalBtn').onclick = () => copyHistory(true, false);
 el('copyFullModalBtn').onclick = () => copyHistory(true, true);
-el('clearSideBtn').onclick = () => clearHistoryWithConfirm(el('clearSideBtn'));
-el('clearModalBtn').onclick = () => clearHistoryWithConfirm(el('clearModalBtn'));
+el('clearSideBtn').onclick = guardBox(() => clearHistoryWithConfirm(el('clearSideBtn')));
+el('clearModalBtn').onclick = guardBox(() => clearHistoryWithConfirm(el('clearModalBtn')));
 
 el('toggleSideBtn').onclick = event => {
   if (event && event.detail > 0) el('toggleSideBtn').blur();
@@ -1188,7 +1245,6 @@ document.addEventListener('keydown', event => {
 });
 
 // --- Init ---
-el('moreAppsLink')?.setAttribute('href', 'https://peterkuo.github.io/webApps/');
 applyTheme();
 applySideToggle();
 setupFullscreen();

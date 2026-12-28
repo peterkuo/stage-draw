@@ -67,7 +67,7 @@ async function runBrowserSmoke() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const url = `http://127.0.0.1:${port}/`;
-  const browser = await playwright.chromium.launch();
+  const browser = await playwright.chromium.launch(process.env.PLAYWRIGHT_CHANNEL === 'chrome' ? {channel:'chrome'} : {});
   const failures = [];
   const viewports = [
     { name: 'desktop', width: 1280, height: 800 },
@@ -76,7 +76,9 @@ async function runBrowserSmoke() {
 
   try {
     for (const vp of viewports) {
-      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height }, acceptDownloads:false });
+      const cdp = await page.context().newCDPSession(page);
+      for (const domain of ['Page', 'Browser']) await cdp.send(domain + '.setDownloadBehavior', {behavior:'deny'});
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[${vp.name}] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[${vp.name}] pageerror: ${err.message}`));
       page.on('response', res => { if (res.status() >= 400) failures.push(`[${vp.name}] HTTP ${res.status()}: ${res.url()}`); });
@@ -97,7 +99,9 @@ async function runBrowserSmoke() {
           document.getElementById('prefMode').dispatchEvent(new Event('change'));
         });
         await page.click('#loadSampleBtn');
+        await page.waitForFunction(() => document.getElementById('boxStatusText').textContent.includes('12 / 12'));
         await page.click('#drawBtn');
+        await page.waitForFunction(() => document.getElementById('boxStatusText').textContent.includes('11 / 12'));
         const status = await page.textContent('#boxStatusText');
         if (!status?.includes('11 / 12')) failures.push(`[desktop] expected 11 / 12 after draw, got: ${status}`);
         await page.reload({ waitUntil: 'networkidle' });
@@ -111,6 +115,17 @@ async function runBrowserSmoke() {
         await page.reload({ waitUntil: 'networkidle' });
         const recovered = await page.textContent('#boxStatusText');
         if (!recovered?.includes('0 / 0')) failures.push(`[desktop] corrupt JSON did not degrade safely: ${recovered}`);
+        const offline = new URL('../offline.html', import.meta.url);
+        await page.goto(offline.href);
+        if (page.url() !== offline.href) throw Error('Offline file was not opened');
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.click('#loadSampleBtn');
+        await page.waitForSelector('#cardReady');
+        await page.click('#drawBtn');
+        await page.waitForSelector('.winner-single');
+        const result = await page.textContent('.winner-single');
+        await page.reload();
+        if (!result || await page.textContent('.winner-single') !== result) failures.push('offline draw lost');
       }
       await page.close();
     }
@@ -123,7 +138,7 @@ async function runBrowserSmoke() {
     console.error(`FAIL smoke (${failures.length} issues):\n` + failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS smoke: desktop(1280x800) + mobile(390x844), core draw/reload/shortcut/recovery, 0 errors/overflow');
+  console.log('PASS smoke: desktop(1280x800) + mobile(390x844), core draw/reload/shortcut/recovery/offline, 0 errors/overflow');
 }
 
 const urlFlag = process.argv.indexOf('--url');

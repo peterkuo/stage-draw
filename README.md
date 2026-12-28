@@ -2,9 +2,10 @@
 
 [Open Stage Draw](https://peterkuo.github.io/stage-draw/) · [App directory](https://peterkuo.github.io/webApps/)
 
-A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Currently released as **`v004`**.
+A zero-ad, fully offline stage raffle / lucky draw web app designed for projectors, tablets, and phones. Local build **`v006`**.
 
 ## Features
+- **One host per draw**: In browsers with Web Locks, a stale tab refreshes its draw history and stops the requested action. Check the updated results before trying again. Use one tab on older browsers and keep separate offline copies independent.
 - **Zero-ad offline stage**: Paste a line-separated participant list and start drawing immediately—no login, no ads, no network dependency.
 - **No-repeat acrylic box metaphor**: Drawn names are automatically removed from the remaining pool, with a live remaining count and progress bar.
 - **Projector-safe round settings**: Click the prize heading on stage to switch prize title and batch size (`1 / 2 / 3 / 5 / 10` or custom `1–50`) instantly without ever opening or exposing the participant list on screen.
