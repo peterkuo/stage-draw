@@ -35,7 +35,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "feedback": "回報問題／建議／敲碗",
@@ -71,7 +72,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "feedback": "反馈问题／建议／许愿",
@@ -107,7 +109,8 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "feedback": "不具合報告・ご提案・リクエスト",
@@ -143,7 +146,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "feedback": "문제 신고 / 제안 / 새 앱 요청",
@@ -179,7 +183,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "feedback": "Reportar problema / sugerencia / idea",
@@ -215,7 +220,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "feedback": "Relatar problema / sugestão / ideia",
@@ -251,7 +257,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "feedback": "Signaler un bug / suggestion / idée",
@@ -287,7 +294,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "feedback": "Problem melden / Vorschlag / Wunsch",
@@ -323,7 +331,8 @@ const messages = {
     "checking": "Wird geprüft…",
     "latest": "Die neueste Version ist bereits installiert.",
     "updated": "Das Update wird beim nächsten Öffnen angewendet.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "feedback": "Segnala problema / suggerimento / idea",
@@ -359,7 +368,8 @@ const messages = {
     "checking": "Verifica…",
     "latest": "Stai già usando l’ultima versione.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "feedback": "Сообщить о проблеме / идея / пожелание",
@@ -395,7 +405,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "Установлена последняя версия.",
     "updated": "Обновление применится при следующем открытии.",
-    "updateFailed": "Не удалось обновиться. Проверьте подключение и повторите."
+    "updateFailed": "Не удалось обновиться. Проверьте подключение и повторите.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
@@ -431,7 +442,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "En güncel sürümü kullanıyorsunuz.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
@@ -467,7 +479,8 @@ const messages = {
     "checking": "جارٍ التحقق…",
     "latest": "لديك أحدث إصدار بالفعل.",
     "updated": "سيُطبق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "فشل التحديث. تحقق من الاتصال وحاول مجددًا."
+    "updateFailed": "فشل التحديث. تحقق من الاتصال وحاول مجددًا.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
@@ -503,7 +516,8 @@ const messages = {
     "checking": "जाँच हो रही है…",
     "latest": "आप पहले से नवीनतम संस्करण उपयोग कर रहे हैं।",
     "updated": "नया संस्करण अगली बार ऐप खोलने पर लागू होगा।",
-    "updateFailed": "अपडेट विफल रहा। कनेक्शन जाँचकर फिर कोशिश करें।"
+    "updateFailed": "अपडेट विफल रहा। कनेक्शन जाँचकर फिर कोशिश करें।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
@@ -539,7 +553,8 @@ const messages = {
     "checking": "পরীক্ষা হচ্ছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ কার্যকর হবে।",
-    "updateFailed": "আপডেট ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট ব্যর্থ হয়েছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "feedback": "Laporkan masalah / saran / ide aplikasi",
@@ -575,7 +590,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Sudah versi terbaru.",
     "updated": "Pembaruan akan berlaku saat aplikasi dibuka berikutnya.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
@@ -611,7 +627,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
@@ -647,7 +664,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
